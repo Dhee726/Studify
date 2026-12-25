@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyHub — Academic Companion</title>
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --bg:#f5f6fb; --surface:#fff; --ink:#0f1222; --muted:#5b6180;
+    --line:#e7e9f2; --brand:#4f46e5; --brand-2:#7c3aed;
+    --brand-soft:#eef0ff; --ok:#10b981; --warn:#f59e0b;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 14px 34px -16px rgba(16,24,40,.16);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{scroll-behavior:smooth;scroll-padding-top:92px}
+  body{
+    margin:0; font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;display:block}
+  .container{width:min(1160px,100% - 40px);margin-inline:auto}
+  section{padding:48px 0}
+  a{color:inherit}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--brand);color:#fff;padding:10px 16px;border-radius:0 0 10px 0;z-index:200}
+  .skip:focus{left:0}
+
+  /* ============ BUTTONS ============ */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:11px 18px;border-radius:12px;border:1px solid transparent;
+    font:inherit;font-weight:600;font-size:.9rem;cursor:pointer;
+    text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s,color .15s;
+    white-space:nowrap;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-sm{padding:8px 13px;font-size:.82rem;border-radius:10px}
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 8px 20px -8px rgba(79,70,229,.7)}
+  .btn-primary:hover{background:#4338ca}
+  .btn-light{background:#fff;color:var(--ink)}
+  .btn-light:hover{background:#f1f2ff}
+  .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+  .btn-ghost:hover{background:rgba(255,255,255,.12)}
+  .btn-outline{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn-outline:hover{border-color:#c9cdee;background:#fafbff}
+  .btn-danger{background:#fff;color:#b42318;border-color:#fecdca}
+  .btn-danger:hover{background:#fef3f2}
+  .btn-block{width:100%}
+
+  /* ============ HEADER / NAV ============ */
+  .site-header{
+    position:sticky;top:0;z-index:80;
+    background:rgba(255,255,255,.88);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;gap:10px;height:70px}
+  .brand{
+    display:flex;align-items:center;gap:10px;text-decoration:none;
+    font-weight:800;font-size:1.05rem;letter-spacing:-.02em;color:var(--ink);flex:none;
+  }
+  .brand-mark{
+    width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    color:#fff;font-size:.9rem;font-weight:800;
+    box-shadow:0 8px 18px -8px rgba(79,70,229,.9);
+  }
+  .nav-links{
+    display:flex;gap:1px;list-style:none;margin:0 0 0 6px;padding:0;overflow:hidden;
+  }
+  .nav-links a{
+    display:block;padding:8px 10px;border-radius:9px;text-decoration:none;
+    font-size:.8rem;font-weight:500;color:var(--muted);transition:.15s;white-space:nowrap;
+  }
+  .nav-links a:hover{color:var(--ink);background:var(--bg)}
+  .nav-links a.active{color:var(--brand);background:var(--brand-soft);font-weight:600}
+  .nav-actions{margin-left:auto;display:flex;align-items:center;gap:7px;flex:none}
+  .icon-btn{
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+    background:#fff;border:1px solid var(--line);color:var(--muted);
+    cursor:pointer;transition:.15s;position:relative;
+  }
+  .icon-btn:hover{color:var(--ink);border-color:#c9cdee;background:#fafbff}
+  .icon-btn svg{width:18px;height:18px}
+  .dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:2px solid #fff}
+  .avatar{
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;display:grid;place-items:center;
+  }
+  .menu-toggle{display:none}
+  .menu-wrap{position:relative}
+  .dropdown{
+    position:absolute;right:0;top:calc(100% + 12px);width:260px;padding:8px;
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);z-index:90;
+  }
+  .dd-head{padding:10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+  .dd-head strong{display:block;font-size:.86rem}
+  .dd-head span{font-size:.76rem;color:var(--muted)}
+  .dd-empty{padding:14px 12px;font-size:.82rem;color:var(--muted);text-align:center}
+  .dd-item{width:100%;text-align:left;background:none;border:0;font:inherit;font-size:.84rem;padding:10px 12px;border-radius:9px;cursor:pointer;color:var(--ink)}
+  .dd-item:hover{background:var(--bg)}
+
+  .nav-search{border-top:1px solid var(--line);background:#fff;padding:14px 0}
+  .nav-search form{display:flex;gap:10px}
+  .nav-search input{flex:1;padding:12px 16px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:.9rem;background:var(--bg)}
+  .nav-search input:focus{outline:2px solid var(--brand);outline-offset:1px;background:#fff}
+
+  .mobile-menu{border-top:1px solid var(--line);background:#fff;padding:10px 0 18px;max-height:calc(100vh - 70px);overflow:auto}
+  .mobile-menu ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+  .mobile-menu a{display:block;padding:11px 14px;border-radius:11px;text-decoration:none;font-size:.9rem;font-weight:500;color:var(--ink)}
+  .mobile-menu a:hover{background:var(--bg)}
+  .mobile-menu a.active{background:var(--brand-soft);color:var(--brand)}
+  .mobile-menu .m-actions{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+
+  /* ============ PAGES ============ */
+  .page{display:none}
+  .page.active{display:block;animation:fade .28s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .page-head{
+    background:linear-gradient(135deg,#151a3d,#1d1a52 60%,#131733);
+    color:#fff;padding:34px 0 38px;position:relative;overflow:hidden;
+  }
+  .page-head::after{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px);
+    background-size:24px 24px;opacity:.5;pointer-events:none;
+  }
+  .page-head .inner{position:relative;z-index:1}
+  .page-head h1{margin:0 0 6px;font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.03em;font-weight:800}
+  .page-head p{margin:0;color:rgba(255,255,255,.75);font-size:.92rem;max-width:62ch}
+
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+  .section-head h2{margin:0;font-size:1.24rem;letter-spacing:-.02em;font-weight:800}
+  .section-head p{margin:5px 0 0;color:var(--muted);font-size:.88rem;max-width:62ch}
+  .link-more{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--brand);font-weight:600;font-size:.85rem}
+  .link-more:hover{text-decoration:underline}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+  /* ---------- HERO (home) ---------- */
+  .hero{
+    position:relative;overflow:hidden;color:#fff;
+    background:radial-gradient(1100px 520px at 12% -10%, #6d5cf7 0%, transparent 58%),
+               radial-gradient(900px 500px at 92% 8%, #1e9fd8 0%, transparent 52%),
+               linear-gradient(150deg,#151a3d 0%,#1d1a52 55%,#131733 100%);
+    padding:64px 0 70px;
+  }
+  .hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px, transparent 1px);background-size:26px 26px;opacity:.5;pointer-events:none}
+  .hero-inner{position:relative;z-index:1;max-width:760px}
+  .eyebrow{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:999px;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
+  .hero h1{margin:0 0 14px;font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.12;letter-spacing:-.03em;font-weight:800}
+  .hero .lead{margin:0 0 24px;font-size:clamp(.96rem,1.5vw,1.04rem);color:rgba(255,255,255,.78);max-width:60ch}
+  .hero-search{display:flex;gap:8px;padding:8px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(6px)}
+  .hero-search .field{flex:1;display:flex;align-items:center;gap:10px;padding:0 12px;background:#fff;border-radius:12px;min-width:0}
+  .hero-search .field svg{width:18px;height:18px;color:var(--muted);flex:none}
+  .hero-search input{flex:1;min-width:0;border:0;background:none;padding:14px 0;font:inherit;font-size:.92rem;color:var(--ink)}
+  .hero-search input:focus{outline:none}
+  .hero-search .btn{padding:13px 20px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+  .hero-foot{margin:20px 0 0;font-size:.82rem;color:rgba(255,255,255,.6)}
+
+  /* ---------- FEATURE CARDS ---------- */
+  .feature{padding:20px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;transition:transform .18s,box-shadow .18s,border-color .18s}
+  .feature:hover{transform:translateY(-3px);border-color:#d5d8f7;box-shadow:0 20px 44px -22px rgba(79,70,229,.5)}
+  .feature .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+  .feature .ico svg{width:21px;height:21px}
+  .feature h3{margin:0;font-size:.98rem;letter-spacing:-.01em}
+  .feature p{margin:0;font-size:.84rem;color:var(--muted)}
+  .feature .go{margin-top:auto;padding-top:4px;font-size:.82rem;font-weight:600;color:var(--brand);display:inline-flex;align-items:center;gap:6px}
+  .feature .go svg{width:14px;height:14px;transition:transform .18s}
+  .feature:hover .go svg{transform:translateX(3px)}
+
+  /* ---------- MATERIALS ---------- */
+  .material{overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
+  .material:hover{transform:translateY(-3px);box-shadow:0 20px 44px -22px rgba(16,24,40,.35)}
+  .material .thumb{height:100px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+  .material:nth-child(2) .thumb{background:linear-gradient(135deg,#0ea5e9,#2563eb)}
+  .material:nth-child(3) .thumb{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+  .material:nth-child(4) .thumb{background:linear-gradient(135deg,#10b981,#059669)}
+  .material .thumb svg{width:32px;height:32px;opacity:.92}
+  .material .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .material .meta{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+  .material h3{margin:0;font-size:.94rem;letter-spacing:-.01em}
+  .material .type{font-size:.8rem;color:var(--muted);margin:0}
+  .material .m-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .note{margin-top:14px;font-size:.78rem;color:var(--muted);font-style:italic}
+
+  .empty{padding:36px 24px;text-align:center;display:grid;justify-items:center;gap:10px}
+  .empty .ico{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);margin-bottom:2px}
+  .empty .ico svg{width:25px;height:25px}
+  .empty h3{margin:0;font-size:.98rem}
+  .empty p{margin:0;max-width:52ch;font-size:.86rem;color:var(--muted)}
+  .empty .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+  .chip{padding:6px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:.76rem;color:var(--muted);font-weight:500}
+  .chip.clickable{cursor:pointer;transition:.15s}
+  .chip.clickable:hover{border-color:#c9cdee;color:var(--ink)}
+  .chip.clickable.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .toolbar input[type=search], .toolbar select{
+    padding:11px 14px;border-radius:12px;border:1px solid var(--line);
+    font:inherit;font-size:.86rem;background:#fff;min-width:200px;
+  }
+  .toolbar input:focus,.toolbar select:focus{outline:2px solid var(--brand);outline-offset:1px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* ---------- QUIZ ---------- */
+  .quiz{max-width:720px;margin-inline:auto}
+  .quiz-q{padding:18px 20px;margin-bottom:14px}
+  .quiz-q p{margin:0 0 12px;font-weight:600;font-size:.92rem}
+  .quiz-options{display:grid;gap:8px}
+  .quiz-options label{
+    display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:11px;
+    border:1px solid var(--line);cursor:pointer;font-size:.87rem;transition:.15s;
+  }
+  .quiz-options label:hover{border-color:#c9cdee;background:#fafbff}
+  .quiz-options input{accent-color:var(--brand)}
+  .quiz-result{padding:20px;text-align:center;margin-top:8px}
+  .quiz-result .score{font-size:2rem;font-weight:800;letter-spacing:-.03em;color:var(--brand)}
+
+  /* ---------- AI CHAT ---------- */
+  .chat-wrap{max-width:820px;margin-inline:auto}
+  .chat-window{
+    height:430px;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;
+  }
+  .msg{max-width:82%;padding:11px 14px;border-radius:14px;font-size:.87rem;line-height:1.5;white-space:pre-wrap}
+  .msg.user{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+  .msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg.typing{color:var(--muted);font-style:italic}
+  .chat-input{display:flex;gap:8px;padding:12px;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--radius) var(--radius)}
+  .chat-input input{flex:1;padding:12px 14px;border-radius:11px;border:1px solid var(--line);font:inherit;font-size:.88rem;background:var(--bg)}
+  .chat-input input:focus{outline:2px solid var(--brand);outline-offset:1px;background:#fff}
+  .prompt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+
+  /* ---------- TABLES ---------- */
+  .table{width:100%;border-collapse:collapse;font-size:.86rem}
+  .table th,.table td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  .table th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+  .table tr:last-child td{border-bottom:0}
+  .table input,.table select{
+    width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line);
+    font:inherit;font-size:.84rem;background:var(--bg);
+  }
+  .table input:focus,.table select:focus{outline:2px solid var(--brand);outline-offset:1px;background:#fff}
+  .table-wrap{overflow-x:auto;border-radius:var(--radius)}
+  .table-wrap table{min-width:560px}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .stat{padding:16px 18px;display:flex;flex-direction:column;gap:3px}
+  .stat .label{font-size:.74rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .stat .value{font-size:1.55rem;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+  .stat .hint{font-size:.75rem;color:var(--muted)}
+  .data-note{margin-top:14px;display:flex;gap:10px;align-items:flex-start;padding:13px 15px;border-radius:14px;background:#fff8e6;border:1px solid #f5e2b0;font-size:.82rem;color:#7a5a12}
+  .data-note svg{width:18px;height:18px;flex:none;margin-top:2px}
+
+  /* ---------- PLANNER ---------- */
+  .planner-layout{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+  .task-form{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:10px;margin-bottom:16px}
+  .task-form input,.task-form select{padding:10px 12px;border-radius:11px;border:1px solid var(--line);font:inherit;font-size:.84rem;background:#fff}
+  .task-form input:focus,.task-form select:focus{outline:2px solid var(--brand);outline-offset:1px}
+  .task-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .task{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#fff}
+  .task.done{opacity:.55;background:var(--bg)}
+  .task.done .t-title{text-decoration:line-through}
+  .task input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);cursor:pointer;flex:none}
+  .task .t-body{flex:1;min-width:0}
+  .task .t-title{font-size:.88rem;font-weight:600}
+  .task .t-meta{font-size:.75rem;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .task .t-del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.1rem;line-height:1;padding:4px}
+  .task .t-del:hover{color:#b42318}
+  .priority{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .priority.high{background:#fef3f2;color:#b42318}
+  .priority.medium{background:#fff8e6;color:#b54708}
+  .priority.low{background:#ecfdf3;color:#027a48}
+  .progress{height:8px;border-radius:999px;background:var(--bg);overflow:hidden;margin-top:12px}
+  .progress > i{display:block;height:100%;background:var(--brand);border-radius:999px;transition:width .3s}
+
+  /* ---------- COMMUNITY ---------- */
+  .comm-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+  .feed{display:grid;gap:14px}
+  .post{padding:18px}
+  .post-head{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+  .post-avatar{width:36px;height:36px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:.78rem;flex:none}
+  .post-author{font-size:.86rem;font-weight:600}
+  .post-meta{font-size:.74rem;color:var(--muted)}
+  .post-tag{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:.7rem;font-weight:700;margin-bottom:8px}
+  .post h3{margin:0 0 6px;font-size:.96rem;letter-spacing:-.01em}
+  .post p{margin:0 0 12px;font-size:.85rem;color:var(--muted)}
+  .post-actions{display:flex;gap:14px;font-size:.78rem;color:var(--muted)}
+  .post-actions button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+  .post-actions button:hover{color:var(--brand)}
+
+  /* ---------- LIBRARY ---------- */
+  .library-layout{display:grid;grid-template-columns:230px 1fr;gap:18px}
+  .tree{padding:14px}
+  .tree h4{margin:0 0 8px;font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .tree ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:2px}
+  .tree button{
+    width:100%;text-align:left;background:none;border:0;font:inherit;font-size:.84rem;
+    padding:8px 10px;border-radius:9px;cursor:pointer;color:var(--muted);transition:.15s;
+  }
+  .tree button:hover{background:var(--bg);color:var(--ink)}
+  .tree button.active{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .lib-card{padding:16px;display:flex;gap:14px;align-items:flex-start}
+  .lib-ico{width:44px;height:44px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none}
+  .lib-ico svg{width:21px;height:21px}
+  .lib-body{flex:1;min-width:0}
+  .lib-body h3{margin:0 0 3px;font-size:.92rem}
+  .lib-body .sub{font-size:.78rem;color:var(--muted);margin:0 0 8px}
+  .lib-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .lib-tags span{padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:.7rem;color:var(--muted)}
+
+  /* ---------- ACCOUNT ---------- */
+  .account-layout{display:grid;grid-template-columns:280px 1fr;gap:18px}
+  .profile-card{padding:22px;text-align:center}
+  .profile-avatar{width:74px;height:74px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;font-size:1.3rem;font-weight:800}
+  .profile-card h3{margin:0 0 3px;font-size:1.02rem}
+  .profile-card .email{font-size:.8rem;color:var(--muted);margin:0 0 14px}
+  .profile-meta{display:grid;gap:8px;text-align:left;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .profile-meta div{display:flex;justify-content:space-between;font-size:.8rem}
+  .profile-meta span:first-child{color:var(--muted)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .tab-btn{padding:9px 15px;border-radius:11px;border:1px solid var(--line);background:#fff;font:inherit;font-size:.84rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.15s}
+  .tab-btn:hover{border-color:#c9cdee;color:var(--ink)}
+  .tab-btn.active{background:var(--brand);border-color:var(--brand);color:#fff}
+  .tab-panel{padding:18px}
+  .saved-item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .saved-item:last-child{border-bottom:0}
+  .saved-item .s-ico{width:38px;height:38px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none}
+  .saved-item .s-ico svg{width:18px;height:18px}
+  .saved-item .s-body{flex:1;min-width:0}
+  .saved-item .s-body strong{display:block;font-size:.86rem}
+  .saved-item .s-body span{font-size:.76rem;color:var(--muted)}
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+  .toggle-row:last-child{border-bottom:0}
+  .switch{position:relative;width:42px;height:24px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:#d5d8e8;border-radius:999px;cursor:pointer;transition:.2s}
+  .slider::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .switch input:checked + .slider{background:var(--brand)}
+  .switch input:checked + .slider::before{transform:translateX(18px)}
+
+  /* ---------- FOOTER ---------- */
+  .site-footer{background:#0f1222;color:#c3c7dd;padding:52px 0 24px;margin-top:20px}
+  .footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px}
+  .site-footer .brand{color:#fff;margin-bottom:12px}
+  .site-footer p{margin:0;font-size:.84rem;color:#8e94b4;max-width:38ch;line-height:1.65}
+  .site-footer h4{margin:0 0 12px;font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;color:#fff;font-weight:700}
+  .site-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .site-footer ul a{text-decoration:none;font-size:.84rem;color:#a9aec9;transition:.15s}
+  .site-footer ul a:hover{color:#fff}
+  .socials{display:flex;gap:9px;margin-top:16px}
+  .socials a{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#c3c7dd;transition:.15s}
+  .socials a:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .socials svg{width:16px;height:16px}
+  .footer-bottom{margin-top:38px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.78rem;color:#7d83a3}
+
+  /* ---------- MODAL / TOAST ---------- */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(15,18,34,.55);display:grid;place-items:center;padding:20px;z-index:150;backdrop-filter:blur(4px)}
+  .modal{position:relative;width:min(420px,100%);background:#fff;border-radius:20px;padding:26px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+  .modal-close{position:absolute;top:13px;right:13px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--muted);font-size:1rem;line-height:1;display:grid;place-items:center}
+  .modal h3{margin:0 0 5px;font-size:1.14rem;letter-spacing:-.02em}
+  .modal .muted{margin:0 0 18px;font-size:.85rem;color:var(--muted)}
+  .modal label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:12px}
+  .modal input{width:100%;margin-top:6px;padding:11px 13px;border-radius:11px;border:1px solid var(--line);font:inherit;font-size:.88rem;background:var(--bg)}
+  .modal input:focus{outline:2px solid var(--brand);outline-offset:1px;background:#fff}
+  .modal-note{margin:14px 0 8px;font-size:.75rem;color:var(--muted);text-align:center;line-height:1.5}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#0f1222;color:#fff;padding:11px 18px;border-radius:12px;
+    font-size:.84rem;z-index:300;opacity:0;pointer-events:none;transition:.25s;
+    box-shadow:0 18px 40px -12px rgba(0,0,0,.5);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:1180px){
+    .nav-links{display:none}
+    .menu-toggle{display:grid}
+  }
+  @media (max-width:980px){
+    .grid-3,.grid-4{grid-template-columns:repeat(2,1fr)}
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .planner-layout,.comm-layout,.library-layout,.account-layout{grid-template-columns:1fr}
+    .footer-grid{grid-template-columns:1fr 1fr;gap:28px}
+  }
+  @media (max-width:640px){
+    section{padding:36px 0}
+    .container{width:min(1160px,100% - 32px)}
+    .grid-3,.grid-2,.grid-4{grid-template-columns:1fr}
+    .hero{padding:46px 0 54px}
+    .hero-search{flex-direction:column;padding:10px}
+    .hero-search .btn{width:100%}
+    .task-form{grid-template-columns:1fr}
+    .footer-grid{grid-template-columns:1fr}
+    .section-head{align-items:flex-start}
+    .chat-window{height:360px}
+  }
+</style>
+</head>
+<body data-auth="guest">
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============================================================
+     HEADER
+============================================================ -->
+<header class="site-header">
+  <nav class="nav container" aria-label="Primary">
+    <a class="brand" href="#/home">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      StudyHub
+    </a>
+
+    <ul class="nav-links" id="desktopNav">
+      <li><a href="#/home" data-nav="home">Home</a></li>
+      <li><a href="#/materials" data-nav="materials">Study Materials</a></li>
+      <li><a href="#/past-questions" data-nav="past-questions">Past Questions</a></li>
+      <li><a href="#/ai" data-nav="ai">AI Study Assistant</a></li>
+      <li><a href="#/cgpa" data-nav="cgpa">CGPA Calculator</a></li>
+      <li><a href="#/planner" data-nav="planner">My Study Planner</a></li>
+      <li><a href="#/community" data-nav="community">Community</a></li>
+      <li><a href="#/library" data-nav="library">Digital Library</a></li>
+      <li><a href="#/account" data-nav="account">My Account</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="icon-btn" id="navSearchBtn" aria-label="Search" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      </button>
+
+      <div class="menu-wrap">
+        <button class="icon-btn" id="notifBtn" aria-label="Notifications" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="dot" aria-hidden="true"></span>
+        </button>
+        <div class="dropdown" id="notifMenu" hidden>
+          <div class="dd-head"><strong>Notifications</strong></div>
+          <p class="dd-empty">You're all caught up. Reminders and replies will show up here.</p>
+        </div>
+      </div>
+
+      <div class="menu-wrap">
+        <button class="btn btn-primary only-guest" id="loginBtn">Log in</button>
+        <button class="avatar only-student" id="avatarBtn" aria-label="Account menu" aria-expanded="false">DS</button>
+        <div class="dropdown" id="profileMenu" hidden>
+          <div class="dd-head"><strong>Demo Student</strong><span>demo@studyhub.app</span></div>
+          <button class="dd-item" id="logoutBtn">Sign out</button>
+        </div>
+      </div>
+
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="nav-search" id="navSearch" hidden>
+    <div class="container">
+      <form role="search" class="js-search">
+        <input type="search" placeholder="Search courses, notes, topics…" aria-label="Search courses, notes and topics">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <div class="container">
+      <ul>
+        <li><a href="#/home" data-nav="home">Home</a></li>
+        <li><a href="#/materials" data-nav="materials">Study Materials</a></li>
+        <li><a href="#/past-questions" data-nav="past-questions">Past Questions</a></li>
+        <li><a href="#/ai" data-nav="ai">AI Study Assistant</a></li>
+        <li><a href="#/cgpa" data-nav="cgpa">CGPA Calculator</a></li>
+        <li><a href="#/planner" data-nav="planner">My Study Planner</a></li>
+        <li><a href="#/community" data-nav="community">Community</a></li>
+        <li><a href="#/library" data-nav="library">Digital Library</a></li>
+        <li><a href="#/account" data-nav="account">My Account</a></li>
+      </ul>
+      <div class="m-actions">
+        <button class="btn btn-primary btn-block only-guest js-open-login">Log in</button>
+        <button class="btn btn-outline btn-block only-student js-logout">Sign out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ============================================================
+       HOME
+  ============================================================ -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">Your academic companion</p>
+        <h1>Study smarter. Prepare with confidence.</h1>
+        <p class="lead">Access study materials, practise past questions, organize your learning, and get explanations from an AI study assistant.</p>
+
+        <form class="hero-search js-search" role="search">
+          <div class="field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+            <input type="search" placeholder="Search courses, notes, topics..." aria-label="Search courses, notes and topics">
+          </div>
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+
+        <div class="hero-cta">
+          <a class="btn btn-light" href="#/materials">Explore materials →</a>
+          <a class="btn btn-ghost" href="#/ai">Try AI Assistant</a>
+        </div>
+        <p class="hero-foot">Learn at your pace. Prepare with confidence.</p>
+      </div>
+    </div>
+
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <div><h2>Quick access</h2><p>Your core study tools, one tap away.</p></div>
+        </div>
+        <div class="grid-3">
+          <a class="card feature" href="#/materials">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+            <h3>Study Materials</h3><p>Notes, textbooks and summaries.</p>
+            <span class="go">Explore →</span>
+          </a>
+          <a class="card feature" href="#/past-questions">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span>
+            <h3>Past Questions</h3><p>Prepare with previous exams.</p>
+            <span class="go">Practise →</span>
+          </a>
+          <a class="card feature" href="#/ai">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.7 1.9 1.8.6-1.8.6-.7 1.9-.7-1.9-1.8-.6 1.8-.6z"/></svg></span>
+            <h3>AI Assistant</h3><p>Get explanations and summaries.</p>
+            <span class="go">Ask AI →</span>
+          </a>
+          <a class="card feature" href="#/cgpa">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg></span>
+            <h3>CGPA Calculator</h3><p>Calculate your academic performance.</p>
+            <span class="go">Calculate →</span>
+          </a>
+          <a class="card feature" href="#/planner">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span>
+            <h3>Study Planner</h3><p>Organize your study schedule.</p>
+            <span class="go">Plan →</span>
+          </a>
+          <a class="card feature" href="#/community">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg></span>
+            <h3>Community</h3><p>Connect with fellow students.</p>
+            <span class="go">Join →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <div><h2>Continue where you left off</h2><p>Your recent activity, synced to your account.</p></div>
+        </div>
+        <div class="card empty only-guest">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6"/><path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/></svg></span>
+          <h3>Create a free account to save your progress</h3>
+          <p>Keep your opened materials, quiz history, saved notes and in-progress courses in one place.</p>
+          <div class="actions"><button class="btn btn-primary js-open-login">Create free account</button></div>
+        </div>
+        <div class="card empty only-student">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <h3>Your learning activity will appear here</h3>
+          <p>Open a material, attempt a quiz or save a note and it will show up in this space.</p>
+          <div class="chip-row"><span class="chip">Recently opened materials</span><span class="chip">Last attempted quiz</span><span class="chip">Saved notes</span><span class="chip">In-progress courses</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <div><h2>Popular study materials</h2><p>Recently added and most-accessed resources.</p></div>
+          <a class="link-more" href="#/materials">View all →</a>
+        </div>
+        <div class="grid-3">
+          <article class="card material">
+            <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+            <div class="body"><p class="meta">ACC 101 · PDF Notes</p><h3>Introduction to Financial Accounting</h3><p class="type">Notes, worked examples and chapter summaries.</p></div>
+          </article>
+          <article class="card material">
+            <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></div>
+            <div class="body"><p class="meta">ECO 101 · Study Guide</p><h3>Principles of Economics</h3><p class="type">Micro and macro fundamentals with revision checklists.</p></div>
+          </article>
+          <article class="card material">
+            <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></div>
+            <div class="body"><p class="meta">BUS 101 · Course Summary</p><h3>Introduction to Business Management</h3><p class="type">Condensed summary covering all core modules.</p></div>
+          </article>
+        </div>
+        <p class="note">Illustrative examples, not actual uploaded resources.</p>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================================================
+       STUDY MATERIALS
+  ============================================================ -->
+  <section class="page" id="page-materials">
+    <div class="page-head">
+      <div class="container inner">
+        <h1>Study Materials</h1>
+        <p>Notes, guides, textbooks and summaries — organised by course code and type.</p>
+      </div>
+    </div>
+    <section>
+      <div class="container">
+        <div class="toolbar">
+          <input type="search" id="matSearch" placeholder="Search by title, course code or topic…" aria-label="Search materials">
+          <div class="filters" id="matFilters">
+            <button class="chip clickable active" data-type="all">All</button>
+            <button class="chip clickable" data-type="notes">Notes</button>
+            <button class="chip clickable" data-type="guide">Guides</button>
+            <button class="chip clickable" data-type="textbook">Textbooks</button>
+            <button class="chip clickable" data-type="summary">Summaries</button>
+          </div>
+        </div>
+
+        <div class="grid-3" id="matGrid"></div>
+        <div class="card empty" id="matEmpty" hidden>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></span>
+          <h3>No materials match your search</h3>
+          <p>Try a different keyword or clear the filters.</p>
+          <div class="actions"><button class="btn btn-outline" id="matClear">Clear filters</button></div>
+        </div>
+        <p class="note">Materials are illustrative samples. Connect your backend to serve real uploads.</p>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================================================
+       PAST QUESTIONS
+  ============================================================ -->
+  <section class="page" id="page-past-questions">
+    <div class="page-head">
+      <div class="container inner">
+        <h1>Past Questions</h1>
+        <p>Practise with previous exams and short practice tests.</p>
+      </div>
+    </div>
+    <section>
+      <div class="container">
+        <div class="grid-2">
+          <div>
+            <div class="section-head"><div><h2>Past papers</h2><p>Filter by course code or year.</p></div></div>
+            <div class="toolbar">
+              <input type="search" id="pqSearch" placeholder="Search course code or title…" aria-label="Search past questions">
+              <select id="pqYear" aria-label="Filter by year">
+                <option value="all">All years</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+              </select>
+            </div>
+            <div class="feed" id="pqList"></div>
+          </div>
+
+          <div>
+            <div class="section-head"><div><h2>Practice quiz</h2><p>Attempt a short sample test and see your score.</p></div></div>
+            <div class="card quiz" id="quizBox">
+              <div class="quiz-q">
+                <p>1. Which financial statement shows a company's assets, liabilities and equity at a point in time?</p>
+                <div class="quiz-options">
+                  <label><input type="radio" name="q1" value="a"> Income statement</label>
+                  <label><input type="radio" name="q1" value="b"> Balance sheet</label>
+                  <label><input type="radio" name="q1" value="c"> Cash flow statement</label>
+                </div>
+              </div>
+              <div class="quiz-q">
+                <p>2. In economics, the opportunity cost of a choice is:</p>
+                <div class="quiz-options">
+                  <label><input type="radio" name="q2" value="a"> The money paid for a good</label>
+                  <label><input type="radio" name="q2" value="b"> The value of the next best alternative forgone</label>
+                  <label><input type="radio" name="q2" value="c"> The total cost of production</label>
+                </div>
+              </div>
+              <div class="quiz-q">
+                <p>3. Which function of management involves arranging resources to achieve goals?</p>
+                <div class="quiz-options">
+                  <label><input type="radio" name="q3" value="a"> Planning</label>
+                  <label><input type="radio" name="q3" value="b"> Organising</label>
+                  <label><input type="radio" name="q3" value="c"> Controlling</label>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-block" id="quizSubmit">Submit answers</button>
+              <div class="quiz-result card" id="quizResult" hidden>
+                <div class="score" id="quizScore">0 / 3</div>
+                <p class="muted" id="quizMsg"></p>
+                <button class="btn btn-outline" id="quizRetry">Try again</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================================================
+       AI STUDY ASSISTANT
+  ============================================================ -->
+  <section class="page" id="page-ai">
+    <div class="page-head">
+      <div class="container inner">
+        <h1>AI Study Assistant</h1>
+        <p>Ask questions, request summaries, and generate practice prompts. Mock responses are used in this demo.</p>
+      </div>
+    </div>
+    <section>
+      <div class="container chat-wrap">
+        <div class="prompt-chips">
+          <button class="chip clickable" data-prompt="Summarise the difference between fixed and variable costs.">Summarise: fixed vs variable costs</button>
+          <button class="chip clickable" data-prompt="Explain the accounting equation with an example.">Explain accounting equation</button>
+          <button class="chip clickable" data-prompt="Give me 3 practice questions on business management.">3 practice questions</button>
+          <button class="chip clickable" data-prompt="Create a 7-day study plan for ACC 101.">7-day study plan</button>
+        </div>
+
+        <div class="chat-window" id="chatWindow" aria-live="polite">
+          <div class="msg ai">Hi 👋 I'm your StudyHub assistant. Ask me to explain a concept, summarise a topic, or generate practice questions.</div>
+        </div>
+
+        <form class="chat-input" id="chatForm">
+          <input type="text" id="chatInput" placeholder="Ask a study question…" aria-label="Ask the AI assistant">
+          <button class="btn btn-primary" type="submit">Send</button>
+        </form>
+        <p class="note">This is a front-end demo. Connect a real AI endpoint to replace the mocked replies.</p>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================================================
+       CGPA CALCULATOR
+  ============================================================ -->
+  <section class="page" id="page-cgpa">
+    <div class="page-head">
+      <div class="container inner">
+        <h1>CGPA Calculator</h1>
+        <p>Add your courses, credits and grades to calculate semester GPA and cumulative CGPA.</p>
+      </div>
+    </div>
+    <section>
+      <div class="container">
+        <div class="grid-2">
+          <div>
+            <div class="section-head"><div><h2>Course results</h2><p>Grade points follow a standard 5.0 scale.</p></div></div>
+            <div class="card table-wrap">
+              <table class="table">
+                <thead><tr><th>Course</th><th>Credits</th><th>Grade</th><th></th></tr></thead>
+                <tbody id="cgpaRows"></tbody>
+              </table>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+              <button class="btn btn-outline" id="cgpaAdd">+ Add course</button>
+              <button class="btn btn-primary" id="cgpaCalc">Calculate</button>
+              <button class="btn btn-danger" id="cgpaClear">Clear all</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-head"><div><h2>Result</h2><p>Your current semester and cumulative performance.</p></div></div>
+            <div class="stat-grid" style="grid-template-columns:1fr 1fr">
+              <div class="card stat"><span class="label">Semester GPA</span><span class="value" id="gpaVal">—</span><span class="hint" id="gpaHint">Add courses to calculate</span></div>
+              <div class="card stat"><span class="label">Total credits</span><span class="value" id="credVal">—</span><span class="hint">Across listed courses</span></div>
+            </div>
+            <div class="card" style="padding:18px;margin-top:14px">
+              <h3 style="margin:0 0 10px;font-size:.94rem">Cumulative CGPA</h3>
+              <p style="margin:0 0 10px;font-size:.82rem;color:var(--muted)">Enter your previous CGPA and total credits to combine with this semester.</p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <label style="font-size:.76rem;color:var(--muted)">Previous CGPA
+                  <input id="prevCgpa" type="number" step="0.01" min="0" max="5" placeholder="e.g. 3.45" style="width:100%;margin-top:5px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);font:inherit;background:var(--bg)">
+                </label>
+                <label style="font-size:.76rem;color:var(--muted)">Previous credits
+                  <input id="prevCred" type="number" step="1" min="0" placeholder="e.g. 60" style="width:100%;margin-top:5px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);font:inherit;background:var(--bg)">
+                </label>
+              </div>
+              <button class="btn btn-primary btn-block" id="cgpaCombine" style="margin-top:12px">Combine with semester</button>
+              <div class="stat" style="margin-top:12px;border:1px solid var(--line);border-radius:14px">
+                <span class="label">Cumulative CGPA</span>
+                <span class="value" id="cumVal">—</span>
+              </div>
+            </div>
+
+            <div class="data-note" style="margin-top:14px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+              <span>Calculations run entirely in your browser. Nothing is sent to a server.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================================================
+       MY STUDY PLANNER
+  ============================================================ -->
+  <section class="page" id="page-planner">
+    <div class="page-head">
+      <div class="container inner">
+        <h1>My Study Planner</h1>
+        <p>Keep track of deadlines, assignments and study sessions.</p>
+      </div>
+    </div>
+    <section>
+      <div class="container planner-layout">
+        <div>
+          <div class="section-head"><div><h2>Tasks &amp; deadlines</h2><p>Add assignments, exams or study targets.</p></div></div>
+          <form class="task-form" id="taskForm">
+            <input type="text" id="taskTitle" placeholder="Task title (e.g. ACC 101 assignment)" required>
+            <input type="date" id="taskDate" required>
+            <select id="taskPriority"><option value="medium">Medium priority</option><option value="high">High priority</option><option value="low">Low priority</option></select>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+
+          <div class="card" style="padding:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong style="font-size:.86rem">Progress</strong>
+              <span style="font-size:.78rem;color:var(--muted)" id="taskCount">0 / 0 done</span>
+            </div>
+            <div class="progress"><i id="taskProgress" style="width:0%"></i></div>
+          </div>
+
+          <ul class="task-list" id="taskList" style="margin-top:14px"></ul>
+          <div class="card empty" id="taskEmpty" hidden>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span>
+            <h3>No tasks yet</h3>
+            <p>Add your first assignment or study session above.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head"><div><h2>Weekly timetable</h2><p>A simple weekly study grid.</p></div></div>
+          <div class="card" style="padding:16px">
+            <div class="grid-2" style="grid-template-columns:repeat(2,1fr);gap:10px">
+              <div class="card" style="padding:12px;box-shadow:none"><strong style="font-size:.8rem">Monday</strong><p style="margin:4px 0 0;font-size:.78rem;color:var(--muted)">ACC 101 · 6–8pm</p></div>
+              <div class="card" style="padding:12px;box-shadow:none"><strong style="font-size:.8rem">Tuesday</strong><p style="margin:4px 0 0;font-size:.78rem;color:var(--muted)">ECO 101 · 5–7pm</p></div>
+              <div class="card" style="padding:12px;box-shadow:none"><strong style="font-size:.8rem">Wednesday</strong><p style="margin:4px 0 0;font-size:.78rem;color:var(--muted)">Revision · 7–9pm</p></div>
+              <div class="card" style="padding:12px;box-shadow:none"><strong style="font-size:.8rem">Thursday</strong><p style="margin:4px 0 0;font-size:.78rem;color:var(--muted)">BUS 101 · 6–8pm</p></div>
+              <div class="card" style="padding:12px;box-shadow:none"><strong style="font-size:.8rem">Friday</strong><p style="margin:4px 0 0;font-size:.78rem;color:var(--muted)">Practice quiz · 4–5pm</p></div>
+              <div class="card" style="padding:12px;box-shadow:none"><strong style="font-size:.8rem">Saturday</strong><p style="margin:4px 0 0;font-size:.78rem;color:var(--muted)">Group study · 10am–12pm</p></div>
+            </div>
+            <p class="note">Sample timetable. In a full build, sessions can be added and edited.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================================================
+       COMMUNITY
+  ============================================================ -->
+  <section class="page" id="page-community">
+    <div class="page-head">
+      <div class="container inner">
+        <h1>Community</h1>
+        <p>Discussions, answered questions and study groups from fellow students.</p>
+      </div>
+    </div>
+    <section>
+      <div class="container comm-layout">
+        <div>
+          <div class="section-head"><div><h2>Discussion feed</h2><p>Trending and recent conversations.</p></div></div>
+          <form class="task-form" id="postForm" style="grid-template-columns:1fr 1fr auto">
+            <input type="text" id="postTitle" placeholder="Ask a question or start a discussion…" required>
+            <select id="postTag"><option>Study Tips</option><option>Accounting</option><option>Economics</option><option>Business</option><option>Exam Prep</option></select>
+            <button class="btn btn-primary" type="submit">Post</button>
+          </form>
+          <div class="feed" id="feed"></div>
+        </div>
+
+        <aside>
+          <div class="card" style="padding:18px;margin-bottom:14px">
+            <h3 style="margin:0 0 10px;font-size:.9rem">Trending topics</h3>
+            <div class="topic-chips">
+              <span class="chip">Financial Accounting</span><span class="chip">Microeconomics</span><span class="chip">Exam Technique</span><span class="chip">Time Management</span><span class="chip">Research Writing</span>
+            </div>
+          </div>
+          <div class="card" style="padding:18px">
+            <h3 style="margin:0 0 10px;font-size:.9rem">Study groups</h3>
+            <ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:.84rem">
+              <li><strong>ACC 101 Evening Revision</strong><br><span style="color:var(--muted);font-size:.76rem">24 members</span></li>
+              <li><strong>Economics Problem-Solving</strong><br><span style="color:var(--muted);font-size:.76rem">18 members</span></li>
+              <li><strong>Business Management Circle</strong><br><span style="color:var(--muted);font-size:.76rem">15 members</span></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================================================
+       DIGITAL LIBRARY
+  ============================================================ -->
+  <section class="page" id="page-library">
+    <div class="page-head">
+      <div class="container inner">
+        <h1>Digital Library</h1>
+        <p>Organised learning resources — browse by faculty or search by title.</p>
+      </div>
+    </div>
+    <section>
+      <div class="container library-layout">
+        <aside class="card tree">
+          <h4>Faculties</h4>
+          <ul id="libTree">
+            <li><button class="active" data-cat="all">All resources</button></li>
+            <li><button data-cat="business">Business &amp; Management</button></li>
+            <li><button data-cat="science">Science &amp; Engineering</button></li>
+            <li><button data-cat="arts">Arts &amp; Humanities</button></li>
+            <li><button data-cat="tech">Technology</button></li>
+          </ul>
+          <h4>Resource type</h4>
+          <ul id="libTypeTree">
+            <li><button class="active" data-type="all">All types</button></li>
+            <li><button data-type="textbook">Textbooks</button></li>
+            <li><button data-type="journal">Journals</button></li>
+            <li><button data-type="video">Videos</button></li>
+          </ul>
+        </aside>
+
+        <div>
+          <div class="toolbar">
+            <input type="search" id="libSearch" placeholder="Search library…" aria-label="Search library">
+          </div>
+          <div class="feed" id="libList"></div>
+          <div class="card empty" id="libEmpty" hidden>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></span>
+            <h3>No resources found</h3>
+            <p>Try another category or search term.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================================================
+       MY ACCOUNT
+  ============================================================ -->
+  <section class="page" id="page-account">
+    <div class="page-head">
+      <div class="container inner">
+        <h1>My Account</h1>
+        <p>Your profile, saved materials and preferences.</p>
+      </div>
+    </div>
+    <section>
+      <div class="container">
+        <div class="card empty only-guest">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+          <h3>Sign in to view your account</h3>
+          <p>Your profile, saved materials and preferences are only available after logging in.</p>
+          <div class="actions"><button class="btn btn-primary js-open-login">Log in</button></div>
+        </div>
+
+        <div class="account-layout only-student">
+          <aside class="card profile-card">
+            <div class="profile-avatar">DS</div>
+            <h3>Demo Student</h3>
+            <p class="email">demo@studyhub.app</p>
+            <button class="btn btn-outline btn-sm btn-block">Edit profile</button>
+            <div class="profile-meta">
+              <div><span>University</span><span>Demo University</span></div>
+              <div><span>Programme</span><span>B.Sc. Accounting</span></div>
+              <div><span>Level</span><span>300</span></div>
+            </div>
+          </aside>
+
+          <div>
+            <div class="tabs" id="accountTabs">
+              <button class="tab-btn active" data-tab="saved">Saved materials</button>
+              <button class="tab-btn" data-tab="quizzes">Quiz history</button>
+              <button class="tab-btn" data-tab="prefs">Preferences</button>
+            </div>
+
+            <div class="card tab-panel" id="tab-saved">
+              <h3 style="margin:0 0 10px;font-size:.94rem">Saved materials</h3>
+              <div id="savedList"></div>
+              <div class="empty" id="savedEmpty" style="padding:20px">
+                <p style="margin:0;font-size:.84rem;color:var(--muted)">Nothing saved yet. Use the Save button on any material or library resource.</p>
+              </div>
+            </div>
+
+            <div class="card tab-panel" id="tab-quizzes" hidden>
+              <h3 style="margin:0 0 10px;font-size:.94rem">Quiz history</h3>
+              <div id="quizHistory"></div>
+              <p style="margin:10px 0 0;font-size:.82rem;color:var(--muted)" id="quizHistoryEmpty">No quiz attempts yet. Try the practice quiz under Past Questions.</p>
+            </div>
+
+            <div class="card tab-panel" id="tab-prefs" hidden>
+              <h3 style="margin:0 0 10px;font-size:.94rem">Preferences</h3>
+              <div class="toggle-row"><span>Email reminders for deadlines</span><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></div>
+              <div class="toggle-row"><span>Weekly study summary</span><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></div>
+              <div class="toggle-row"><span>Community reply notifications</span><label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+              <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn btn-outline js-logout">Sign out</button>
+                <button class="btn btn-danger">Delete account</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#/home"><span class="brand-mark" aria-hidden="true">S</span> StudyHub</a>
+        <p>StudyHub is a study platform built for university students — materials, past questions, AI explanations, planning tools and a community in one place.</p>
+        <div class="socials">
+          <a href="#" aria-label="StudyHub on X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.2 2H21l-6.5 7.4L22 22h-6.3l-4.9-6.4L5 22H2.2l7-8L2 2h6.4l4.5 5.9zM17 20h1.6L7 4H5.3z"/></svg></a>
+          <a href="#" aria-label="StudyHub on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="#" aria-label="StudyHub on LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5A2.5 2.5 0 1 0 5 8.5a2.5 2.5 0 0 0 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.4 8.65 21 11 21 14.1V21h-4v-6.2c0-1.5-.03-3.4-2.07-3.4-2.07 0-2.39 1.62-2.39 3.3V21H9z"/></svg></a>
+          <a href="#" aria-label="StudyHub on YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 12s0-3.5-.45-5.2a2.7 2.7 0 0 0-1.9-1.9C18.9 4.5 12 4.5 12 4.5s-6.9 0-8.65.4a2.7 2.7 0 0 0-1.9 1.9C1 8.5 1 12 1 12s0 3.5.45 5.2a2.7 2.7 0 0 0 1.9 1.9c1.75.4 8.65.4 8.65.4s6.9 0 8.65-.4a2.7 2.7 0 0 0 1.9-1.9C23 15.5 23 12 23 12zM9.75 15.5v-7l6 3.5z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="#/materials">Study Materials</a></li>
+          <li><a href="#/past-questions">Past Questions</a></li>
+          <li><a href="#/ai">AI Study Assistant</a></li>
+          <li><a href="#/cgpa">CGPA Calculator</a></li>
+          <li><a href="#/planner">My Study Planner</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help Centre</a></li>
+          <li><a href="#">Frequently Asked Questions</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">About StudyHub</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms and Conditions</a></li>
+          <li><a href="#">Cookie Settings</a></li>
+          <li><a href="#">Report a Problem</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2025</span> StudyHub. All rights reserved.</span>
+      <span>Built for university students.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     LOGIN MODAL
+============================================================ -->
+<div class="modal-backdrop" id="authModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <h3 id="authTitle">Welcome back</h3>
+    <p class="muted">Sign in to sync your materials, quizzes and study plan.</p>
+    <form id="loginForm">
+      <label>Email<input type="email" placeholder="you@university.edu" autocomplete="email"></label>
+      <label>Password<input type="password" placeholder="••••••••" autocomplete="current-password"></label>
+      <button class="btn btn-primary btn-block" type="submit">Log in</button>
+    </form>
+    <p class="modal-note">Demo only — no backend is connected. Use the button below to preview the signed-in layout.</p>
+    <button class="btn btn-outline btn-block" id="demoLogin">Continue as demo student</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const body = document.body;
+
+  /* ============================================================
+     UTILITIES
+  ============================================================ */
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+  function store(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+  function read(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+  }
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  /* ============================================================
+     AUTH STATE
+  ============================================================ */
+  function setAuth(state) {
+    body.dataset.auth = state;
+    store("studyhub-auth", state);
+    if (state === "student") closeAllDropdowns();
+  }
+  setAuth(read("studyhub-auth", "guest"));
+
+  /* ============================================================
+     DROPDOWNS
+  ============================================================ */
+  function closeAllDropdowns(except) {
+    ["#notifMenu", "#profileMenu"].forEach((id) => {
+      const el = $(id); if (el && el !== except) el.hidden = true;
+    });
+    ["#notifBtn", "#avatarBtn"].forEach((id) => {
+      const el = $(id); if (el) el.setAttribute("aria-expanded", "false");
+    });
+  }
+  function toggleDropdown(menuId, btnId) {
+    const menu = $(menuId), btn = $(btnId);
+    if (!menu || !btn) return;
+    const open = menu.hidden;
+    closeAllDropdowns(menu);
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  }
+  $("#notifBtn").addEventListener("click", (e) => { e.stopPropagation(); toggleDropdown("#notifMenu", "#notifBtn"); });
+  $("#avatarBtn").addEventListener("click", (e) => { e.stopPropagation(); toggleDropdown("#profileMenu", "#avatarBtn"); });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".menu-wrap")) closeAllDropdowns(); });
+
+  /* ============================================================
+     MOBILE MENU
+  ============================================================ */
+  const menuToggle = $("#menuToggle"), mobileMenu = $("#mobileMenu");
+  menuToggle.addEventListener("click", () => {
+    const open = mobileMenu.hidden;
+    mobileMenu.hidden = !open;
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  });
+  mobileMenu.addEventListener("click", (e) => {
+    if (e.target.closest("a")) {
+      mobileMenu.hidden = true;
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open menu");
+    }
+  });
+
+  /* ============================================================
+     NAV SEARCH
+  ============================================================ */
+  const navSearchBtn = $("#navSearchBtn"), navSearch = $("#navSearch");
+  navSearchBtn.addEventListener("click", () => {
+    const open = navSearch.hidden;
+    navSearch.hidden = !open;
+    navSearchBtn.setAttribute("aria-expanded", String(open));
+    if (open) navSearch.querySelector("input").focus();
+  });
+  $$(".js-search").forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = form.querySelector("input");
+      const q = input.value.trim();
+      if (!q) { input.focus(); return; }
+      input.value = "";
+      input.placeholder = `No results yet for “${q}” — search is coming soon`;
+    });
+  });
+
+  /* ============================================================
+     MODAL
+  ============================================================ */
+  const modal = $("#authModal");
+  function openModal() { modal.hidden = false; const f = modal.querySelector("input"); if (f) setTimeout(() => f.focus(), 40); }
+  function closeModal() { modal.hidden = true; }
+  $$(".js-open-login").forEach((b) => b.addEventListener("click", () => { mobileMenu.hidden = true; openModal(); }));
+  $("#loginBtn").addEventListener("click", openModal);
+  $("#modalClose").addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modal.hidden) closeModal();
+    if (e.key === "Escape") closeAllDropdowns();
+  });
+  $("#loginForm").addEventListener("submit", (e) => { e.preventDefault(); closeModal(); toast("Signed in (demo)"); });
+  $("#demoLogin").addEventListener("click", () => { setAuth("student"); closeModal(); toast("Signed in as demo student"); });
+  function logout() { setAuth("guest"); closeAllDropdowns(); toast("Signed out"); }
+  $("#logoutBtn").addEventListener("click", logout);
+  $$(".js-logout").forEach((b) => b.addEventListener("click", logout));
+
+  /* ============================================================
+     ROUTER
+  ============================================================ */
+  const pages = $$(".page");
+  const navLinks = $$("[data-nav]");
+
+  function getRoute() {
+    const h = location.hash.replace(/^#\/?/, "");
+    return h || "home";
+  }
+
+  function showPage(route) {
+    const target = document.getElementById("page-" + route) || document.getElementById("page-home");
+    pages.forEach((p) => p.classList.toggle("active", p === target));
+    navLinks.forEach((a) => a.classList.toggle("active", a.dataset.nav === route));
+    // close mobile menu on navigation
+    mobileMenu.hidden = true;
+    menuToggle.setAttribute("aria-expanded", "false");
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+
+  function router() {
+    const route = getRoute();
+    showPage(route);
+  }
+  window.addEventListener("hashchange", router);
+  router();
+
+  /* ============================================================
+     STUDY MATERIALS
+  ============================================================ */
+  const MATERIALS = [
+    { id:"m1", code:"ACC 101", title:"Introduction to Financial Accounting", type:"notes", typeLabel:"PDF Notes", desc:"Notes, worked examples and chapter summaries." },
+    { id:"m2", code:"ECO 101", title:"Principles of Economics", type:"guide", typeLabel:"Study Guide", desc:"Micro and macro fundamentals with revision checklists." },
+    { id:"m3", code:"BUS 101", title:"Introduction to Business Management", type:"summary", typeLabel:"Course Summary", desc:"Condensed summary covering all core modules." },
+    { id:"m4", code:"ACC 201", title:"Intermediate Financial Reporting", type:"textbook", typeLabel:"Textbook", desc:"Comprehensive textbook with IFRS updates." },
+    { id:"m5", code:"ECO 202", title:"Macroeconomics: Theory & Policy", type:"guide", typeLabel:"Study Guide", desc:"Key models, diagrams and exam-style questions." },
+    { id:"m6", code:"MTH 101", title:"Mathematics for Business & Economics", type:"notes", typeLabel:"PDF Notes", desc:"Calculus and linear algebra with applications." },
+    { id:"m7", code:"BUS 202", title:"Organisational Behaviour", type:"summary", typeLabel:"Course Summary", desc:"Key theories and case study summaries." },
+    { id:"m8", code:"STA 101", title:"Introduction to Statistics", type:"textbook", typeLabel:"Textbook", desc:"Descriptive statistics and probability basics." }
+  ];
+
+  let matFilter = "all", matQuery = "";
+
+  function renderMaterials() {
+    const grid = $("#matGrid"), empty = $("#matEmpty");
+    const list = MATERIALS.filter((m) => {
+      const okType = matFilter === "all" || m.type === matFilter;
+      const okQ = !matQuery || (m.title + " " + m.code + " " + m.desc).toLowerCase().includes(matQuery);
+      return okType && okQ;
+    });
+    if (!list.length) { grid.innerHTML = ""; empty.hidden = false; return; }
+    empty.hidden = true;
+    grid.innerHTML = list.map((m) => `
+      <article class="card material">
+        <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <div class="body">
+          <p class="meta">${esc(m.code)} · ${esc(m.typeLabel)}</p>
+          <h3>${esc(m.title)}</h3>
+          <p class="type">${esc(m.desc)}</p>
+          <div class="m-actions">
+            <button class="btn btn-primary btn-sm" data-open="${m.id}">Open</button>
+            <button class="btn btn-outline btn-sm" data-save="${m.id}">${isSaved(m.id) ? "Saved ✓" : "Save"}</button>
+          </div>
+        </div>
+      </article>`).join("");
+  }
+
+  $("#matSearch").addEventListener("input", (e) => { matQuery = e.target.value.trim().toLowerCase(); renderMaterials(); });
+  $("#matFilters").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-type]");
+    if (!btn) return;
+    matFilter = btn.dataset.type;
+    $$("#matFilters button").forEach((b) => b.classList.toggle("active", b === btn));
+    renderMaterials();
+  });
+  $("#matClear").addEventListener("click", () => {
+    matFilter = "all"; matQuery = ""; $("#matSearch").value = "";
+    $$("#matFilters button").forEach((b) => b.classList.toggle("active", b.dataset.type === "all"));
+    renderMaterials();
+  });
+
+  /* Save / bookmark system */
+  function getSaved() { return read("studyhub-saved", []); }
+  function isSaved(id) { return getSaved().includes(id); }
+  function toggleSave(id, label) {
+    let list = getSaved();
+    if (list.includes(id)) { list = list.filter((x) => x !== id); toast("Removed from saved"); }
+    else { list.push(id); toast((label || "Saved") + " to your account"); }
+    store("studyhub-saved", list);
+    renderMaterials();
+    renderLibrary();
+    renderAccount();
+  }
+
+  $("#matGrid").addEventListener("click", (e) => {
+    const openBtn = e.target.closest("[data-open]");
+    const saveBtn = e.target.closest("[data-save]");
+    if (openBtn) toast("Opening material (demo)");
+    if (saveBtn) toggleSave(saveBtn.dataset.save, "Material saved");
+  });
+
+  renderMaterials();
+
+  /* ============================================================
+     PAST QUESTIONS
+  ============================================================ */
+  const PAST = [
+    { code:"ACC 101", title:"Financial Accounting — First Semester Exam", year:"2024", pages:4 },
+    { code:"ECO 101", title:"Principles of Economics — Mid-Semester Test", year:"2023", pages:3 },
+    { code:"BUS 101", title:"Business Management — End of Semester Exam", year:"2024", pages:5 },
+    { code:"ACC 201", title:"Intermediate Financial Reporting — Exam", year:"2022", pages:6 },
+    { code:"ECO 202", title:"Macroeconomics — First Semester Exam", year:"2023", pages:4 }
+  ];
+  let pqQuery = "", pqYear = "all";
+
+  function renderPast() {
+    const list = $("#pqList");
+    const items = PAST.filter((p) => {
+      const okY = pqYear === "all" || p.year === pqYear;
+      const okQ = !pqQuery || (p.code + " " + p.title).toLowerCase().includes(pqQuery);
+      return okY && okQ;
+    });
+    if (!items.length) { list.innerHTML = `<div class="card empty" style="padding:24px"><p style="margin:0;font-size:.84rem;color:var(--muted)">No past papers match your filters.</p></div>`; return; }
+    list.innerHTML = items.map((p) => `
+      <article class="card" style="padding:16px;display:flex;gap:12px;align-items:center">
+        <div class="lib-ico" style="width:40px;height:40px;border-radius:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+        <div style="flex:1;min-width:0">
+          <strong style="font-size:.88rem;display:block">${esc(p.code)} · ${esc(p.title)}</strong>
+          <span style="font-size:.76rem;color:var(--muted)">${esc(p.year)} · ${p.pages} pages</span>
+        </div>
+        <button class="btn btn-outline btn-sm" data-pq="${esc(p.code)}">Open</button>
+      </article>`).join("");
+  }
+  $("#pqSearch").addEventListener("input", (e) => { pqQuery = e.target.value.trim().toLowerCase(); renderPast(); });
+  $("#pqYear").addEventListener("change", (e) => { pqYear = e.target.value; renderPast(); });
+  $("#pqList").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pq]");
+    if (b) toast("Opening " + b.dataset.pq + " past paper (demo)");
+  });
+  renderPast();
+
+  /* Practice quiz */
+  const QUIZ_ANSWERS = { q1: "b", q2: "b", q3: "b" };
+  $("#quizSubmit").addEventListener("click", () => {
+    let score = 0;
+    Object.keys(QUIZ_ANSWERS).forEach((q) => {
+      const sel = document.querySelector(`input[name="${q}"]:checked`);
+      if (sel && sel.value === QUIZ_ANSWERS[q]) score++;
+    });
+    $("#quizScore").textContent = score + " / 3";
+    $("#quizMsg").textContent = score === 3 ? "Excellent — all correct!" : score === 2 ? "Good effort — review the one you missed." : "Keep practising — review the topic and try again.";
+    $("#quizResult").hidden = false;
+    // save attempt
+    const hist = read("studyhub-quiz-history", []);
+    hist.unshift({ date: new Date().toLocaleDateString(), score, total: 3 });
+    store("studyhub-quiz-history", hist.slice(0, 20));
+    renderAccount();
+  });
+  $("#quizRetry").addEventListener("click", () => {
+    $$("#quizBox input[type=radio]").forEach((r) => (r.checked = false));
+    $("#quizResult").hidden = true;
+  });
+
+  /* ============================================================
+     AI ASSISTANT
+  ============================================================ */
+  const chatWindow = $("#chatWindow");
+  const chatForm = $("#chatForm");
+  const chatInput = $("#chatInput");
+
+  const AI_REPLIES = [
+    { match: /fixed|variable/i, reply: "Fixed costs stay constant regardless of output (e.g. rent). Variable costs change with output (e.g. raw materials). Together they make up total cost: TC = FC + VC." },
+    { match: /accounting equation|assets.*liabilities/i, reply: "The accounting equation is Assets = Liabilities + Equity. Example: a company buys equipment worth ₦5m with a bank loan — assets increase by ₦5m and liabilities increase by ₦5m." },
+    { match: /practice|questions/i, reply: "Here are 3 practice questions:\n1. Define 'span of control'.\n2. List two advantages of a flat organisational structure.\n3. Explain the difference between leadership and management." },
+    { match: /study plan|7-day|timetable/i, reply: "7-day ACC 101 plan:\nDay 1–2: Read chapters 1–2 + summarise.\nDay 3: Worked examples.\nDay 4: Practice questions.\nDay 5: Review mistakes.\nDay 6: Mock test.\nDay 7: Light revision + rest." },
+    { match: /summar/i, reply: "I can summarise any topic you paste here. In this demo I'll respond with a short structured summary: key definition, main points, and one exam tip." },
+    { match: /explain/i, reply: "Sure — I'll explain it step by step: 1) definition, 2) why it matters, 3) a simple example, 4) a common exam pitfall to avoid." }
+  ];
+
+  function addMsg(text, who) {
+    const div = document.createElement("div");
+    div.className = "msg " + who;
+    div.textContent = text;
+    chatWindow.appendChild(div);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+    return div;
+  }
+
+  function aiReply(prompt) {
+    const found = AI_REPLIES.find((r) => r.match.test(prompt));
+    return found ? found.reply : "I don't have a specific answer for that yet, but here's a framework: define the key term, list 2–3 main points, then give one example. Try asking about fixed vs variable costs, the accounting equation, or a 7-day study plan.";
+  }
+
+  chatForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = chatInput.value.trim();
+    if (!text) return;
+    addMsg(text, "user");
+    chatInput.value = "";
+    const typing = addMsg("Assistant is typing…", "ai typing");
+    setTimeout(() => {
+      typing.classList.remove("typing");
+      typing.textContent = aiReply(text);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }, 650);
+  });
+
+  $$("[data-prompt]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      chatInput.value = btn.dataset.prompt;
+      chatInput.focus();
+    });
+  });
+
+  /* ============================================================
+     CGPA CALCULATOR
+  ============================================================ */
+  const GRADES = [
+    { g:"A", p:5 }, { g:"B", p:4 }, { g:"C", p:3 }, { g:"D", p:2 }, { g:"E", p:1 }, { g:"F", p:0 }
+  ];
+  let cgpaRowsData = read("studyhub-cgpa-rows", [
+    { course:"ACC 101", credits:3, grade:"A" },
+    { course:"ECO 101", credits:3, grade:"B" },
+    { course:"BUS 101", credits:2, grade:"B" }
+  ]);
+
+  function renderCgpaRows() {
+    const tbody = $("#cgpaRows");
+    tbody.innerHTML = cgpaRowsData.map((r, i) => `
+      <tr>
+        <td><input type="text" value="${esc(r.course)}" data-cgpa="course" data-i="${i}" aria-label="Course name"></td>
+        <td><input type="number" min="0" max="10" value="${Number(r.credits)}" data-cgpa="credits" data-i="${i}" aria-label="Credits" style="width:80px"></td>
+        <td>
+          <select data-cgpa="grade" data-i="${i}" aria-label="Grade">
+            ${GRADES.map((g) => `<option value="${g.g}" ${g.g === r.grade ? "selected" : ""}>${g.g} (${g.p})</option>`).join("")}
+          </select>
+        </td>
+        <td><button class="t-del" data-cgpa-del="${i}" aria-label="Remove course">✕</button></td>
+      </tr>`).join("");
+  }
+
+  function saveCgpaRows() { store("studyhub-cgpa-rows", cgpaRowsData); }
+
+  $("#cgpaRows").addEventListener("input", (e) => {
+    const el = e.target.closest("[data-cgpa]");
+    if (!el) return;
+    const i = Number(el.dataset.i), field = el.dataset.cgpa;
+    if (field === "credits") cgpaRowsData[i].credits = Math.max(0, Number(el.value) || 0);
+    else cgpaRowsData[i][field] = el.value;
+    saveCgpaRows();
+  });
+  $("#cgpaRows").addEventListener("change", (e) => {
+    const el = e.target.closest("select[data-cgpa]");
+    if (!el) return;
+    cgpaRowsData[Number(el.dataset.i)].grade = el.value;
+    saveCgpaRows();
+  });
+  $("#cgpaRows").addEventListener("click", (e) => {
+    const del = e.target.closest("[data-cgpa-del]");
+    if (!del) return;
+    cgpaRowsData.splice(Number(del.dataset.cgpaDel), 1);
+    saveCgpaRows(); renderCgpaRows();
+  });
+  $("#cgpaAdd").addEventListener("click", () => {
+    cgpaRowsData.push({ course:"", credits:3, grade:"B" });
+    saveCgpaRows(); renderCgpaRows();
+  });
+  $("#cgpaClear").addEventListener("click", () => {
+    cgpaRowsData = []; saveCgpaRows(); renderCgpaRows();
+    $("#gpaVal").textContent = "—"; $("#credVal").textContent = "—";
+    $("#gpaHint").textContent = "Add courses to calculate";
+    $("#cumVal").textContent = "—";
+  });
+
+  function gradePoint(g) { const f = GRADES.find((x) => x.g === g); return f ? f.p : 0; }
+
+  function computeGpa() {
+    let totalCred = 0, totalPoints = 0;
+    cgpaRowsData.forEach((r) => {
+      const c = Number(r.credits) || 0;
+      totalCred += c;
+      totalPoints += c * gradePoint(r.grade);
+    });
+    return { totalCred, totalPoints, gpa: totalCred ? totalPoints / totalCred : 0 };
+  }
+
+  $("#cgpaCalc").addEventListener("click", () => {
+    const { totalCred, gpa } = computeGpa();
+    if (!totalCred) { toast("Add at least one course with credits"); return; }
+    $("#gpaVal").textContent = gpa.toFixed(2);
+    $("#credVal").textContent = totalCred;
+    $("#gpaHint").textContent = "Based on " + cgpaRowsData.length + " course(s)";
+  });
+
+  $("#cgpaCombine").addEventListener("click", () => {
+    const { totalCred, totalPoints, gpa } = computeGpa();
+    const prevGpa = Number($("#prevCgpa").value);
+    const prevCred = Number($("#prevCred").value);
+    if (!totalCred) { toast("Add semester courses first"); return; }
+    if (!prevGpa || !prevCred) { toast("Enter previous CGPA and credits"); return; }
+    const cum = (prevGpa * prevCred + totalPoints) / (prevCred + totalCred);
+    $("#cumVal").textContent = cum.toFixed(2);
+  });
+
+  renderCgpaRows();
+
+  /* ============================================================
+     STUDY PLANNER
+  ============================================================ */
+  let tasks = read("studyhub-tasks", [
+    { id: 1, title: "ACC 101 assignment", date: "2025-03-14", priority: "high", done: false },
+    { id: 2, title: "ECO 101 revision", date: "2025-03-18", priority: "medium", done: false }
+  ]);
+
+  function renderTasks() {
+    const list = $("#taskList"), empty = $("#taskEmpty");
+    if (!tasks.length) { list.innerHTML = ""; empty.hidden = false; updateProgress(); return; }
+    empty.hidden = true;
+    list.innerHTML = tasks.map((t) => `
+      <li class="task ${t.done ? "done" : ""}">
+        <input type="checkbox" data-task-toggle="${t.id}" ${t.done ? "checked" : ""} aria-label="Mark task done">
+        <div class="t-body">
+          <div class="t-title">${esc(t.title)}</div>
+          <div class="t-meta">
+            <span>${esc(t.date)}</span>
+            <span class="priority ${t.priority}">${t.priority}</span>
+          </div>
+        </div>
+        <button class="t-del" data-task-del="${t.id}" aria-label="Delete task">✕</button>
+      </li>`).join("");
+    updateProgress();
+  }
+  function updateProgress() {
+    const done = tasks.filter((t) => t.done).length;
+    $("#taskCount").textContent = `${done} / ${tasks.length} done`;
+    $("#taskProgress").style.width = tasks.length ? (done / tasks.length * 100) + "%" : "0%";
+  }
+  $("#taskForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = $("#taskTitle").value.trim();
+    const date = $("#taskDate").value;
+    if (!title || !date) return;
+    tasks.push({ id: Date.now(), title, date, priority: $("#taskPriority").value, done: false });
+    store("studyhub-tasks", tasks);
+    $("#taskTitle").value = "";
+    renderTasks();
+    toast("Task added");
+  });
+  $("#taskList").addEventListener("change", (e) => {
+    const cb = e.target.closest("[data-task-toggle]");
+    if (!cb) return;
+    const id = Number(cb.dataset.taskToggle);
+    const t = tasks.find((x) => x.id === id);
+    if (t) { t.done = cb.checked; store("studyhub-tasks", tasks); renderTasks(); }
+  });
+  $("#taskList").addEventListener("click", (e) => {
+    const del = e.target.closest("[data-task-del]");
+    if (!del) return;
+    tasks = tasks.filter((x) => x.id !== Number(del.dataset.taskDel));
+    store("studyhub-tasks", tasks); renderTasks();
+  });
+  renderTasks();
+
+  /* ============================================================
+     COMMUNITY
+  ============================================================ */
+  let posts = read("studyhub-posts", [
+    { id: 1, author: "Amina K.", avatar: "AK", tag: "Study Tips", title: "How do you balance coursework with exam revision?", body: "I always feel behind. Looking for practical routines that actually work.", likes: 12, replies: 8 },
+    { id: 2, author: "Tunde O.", avatar: "TO", tag: "Accounting", title: "Best way to summarise a 40-page chapter quickly", body: "Any templates or methods for condensing long readings?", likes: 7, replies: 5 }
+  ]);
+
+  function renderFeed() {
+    const feed = $("#feed");
+    feed.innerHTML = posts.map((p) => `
+      <article class="card post">
+        <div class="post-head">
+          <div class="post-avatar">${esc(p.avatar)}</div>
+          <div>
+            <div class="post-author">${esc(p.author)}</div>
+            <div class="post-meta">${esc(p.tag)}</div>
+          </div>
+        </div>
+        <span class="post-tag">${esc(p.tag)}</span>
+        <h3>${esc(p.title)}</h3>
+        <p>${esc(p.body)}</p>
+        <div class="post-actions">
+          <button data-like="${p.id}">▲ ${p.likes}</button>
+          <button>💬 ${p.replies} replies</button>
+        </div>
+      </article>`).join("");
+  }
+  $("#postForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = $("#postTitle").value.trim();
+    if (!title) return;
+    posts.unshift({ id: Date.now(), author: "You", avatar: "YO", tag: $("#postTag").value, title, body: "", likes: 0, replies: 0 });
+    store("studyhub-posts", posts.slice(0, 30));
+    $("#postTitle").value = "";
+    renderFeed();
+    toast("Posted to community");
+  });
+  $("#feed").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-like]");
+    if (!btn) return;
+    const p = posts.find((x) => x.id === Number(btn.dataset.like));
+    if (p) { p.likes++; store("studyhub-posts", posts); renderFeed(); }
+  });
+  renderFeed();
+
+  /* ============================================================
+     DIGITAL LIBRARY
+  ============================================================ */
+  const LIB = [
+    { id:"l1", title:"Financial Accounting: IFRS Edition", author:"Weygandt et al.", year:2022, cat:"business", type:"textbook" },
+    { id:"l2", title:"Principles of Economics", author:"Mankiw", year:2021, cat:"business", type:"textbook" },
+    { id:"l3", title:"Journal of Business Research", author:"Various", year:2024, cat:"business", type:"journal" },
+    { id:"l4", title:"Introduction to Algorithms", author:"CLRS", year:2022, cat:"tech", type:"textbook" },
+    { id:"l5", title:"Statistics for Engineers — Video Series", author:"StudyHub", year:2024, cat:"science", type:"video" },
+    { id:"l6", title:"Organisational Behaviour Reader", author:"Various", year:2023, cat:"business", type:"journal" },
+    { id:"l7", title:"History of Economic Thought", author:"Rima", year:2020, cat:"arts", type:"textbook" }
+  ];
+  let libCat = "all", libType = "all", libQuery = "";
+
+  function renderLibrary() {
+    const list = $("#libList"), empty = $("#libEmpty");
+    const items = LIB.filter((r) => {
+      const okC = libCat === "all" || r.cat === libCat;
+      const okT = libType === "all" || r.type === libType;
+      const okQ = !libQuery || (r.title + " " + r.author).toLowerCase().includes(libQuery);
+      return okC && okT && okQ;
+    });
+    if (!items.length) { list.innerHTML = ""; empty.hidden = false; return; }
+    empty.hidden = true;
+    list.innerHTML = items.map((r) => `
+      <article class="card lib-card">
+        <div class="lib-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <div class="lib-body">
+          <h3>${esc(r.title)}</h3>
+          <p class="sub">${esc(r.author)} · ${r.year}</p>
+          <div class="lib-tags"><span>${esc(r.cat)}</span><span>${esc(r.type)}</span></div>
+          <div class="m-actions">
+            <button class="btn btn-primary btn-sm" data-lib-open="${r.id}">Open</button>
+            <button class="btn btn-outline btn-sm" data-save="${r.id}">${isSaved(r.id) ? "Saved ✓" : "Save"}</button>
+          </div>
+        </div>
+      </article>`).join("");
+  }
+  $("#libTree").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-cat]");
+    if (!b) return;
+    libCat = b.dataset.cat;
+    $$("#libTree button").forEach((x) => x.classList.toggle("active", x === b));
+    renderLibrary();
+  });
+  $("#libTypeTree").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-type]");
+    if (!b) return;
+    libType = b.dataset.type;
+    $$("#libTypeTree button").forEach((x) => x.classList.toggle("active", x === b));
+    renderLibrary();
+  });
+  $("#libSearch").addEventListener("input", (e) => { libQuery = e.target.value.trim().toLowerCase(); renderLibrary(); });
+  $("#libList").addEventListener("click", (e) => {
+    const open = e.target.closest("[data-lib-open]");
+    const save = e.target.closest("[data-save]");
+    if (open) toast("Opening resource (demo)");
+    if (save) toggleSave(save.dataset.save, "Resource saved");
+  });
+  renderLibrary();
+
+  /* ============================================================
+     ACCOUNT
+  ============================================================ */
+  function renderAccount() {
+    // Saved materials list
+    const savedList = $("#savedList"), savedEmpty = $("#savedEmpty");
+    const saved = getSaved();
+    const allItems = [
+      ...MATERIALS.map((m) => ({ id: m.id, title: m.title, sub: m.code + " · " + m.typeLabel })),
+      ...LIB.map((r) => ({ id: r.id, title: r.title, sub: r.author + " · " + r.year }))
+    ];
+    const savedItems = saved.map((id) => allItems.find((x) => x.id === id)).filter(Boolean);
+    if (!savedItems.length) { savedList.innerHTML = ""; savedEmpty.hidden = false; }
+    else {
+      savedEmpty.hidden = true;
+      savedList.innerHTML = savedItems.map((x) => `
+        <div class="saved-item">
+          <div class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <div class="s-body"><strong>${esc(x.title)}</strong><span>${esc(x.sub)}</span></div>
+          <button class="t-del" data-unsave="${x.id}" aria-label="Remove">✕</button>
+        </div>`).join("");
+    }
+
+    // Quiz history
+    const hist = read("studyhub-quiz-history", []);
+    const qh = $("#quizHistory"), qhe = $("#quizHistoryEmpty");
+    if (!hist.length) { qh.innerHTML = ""; qhe.hidden = false; }
+    else {
+      qhe.hidden = true;
+      qh.innerHTML = hist.map((h) => `
+        <div class="saved-item">
+          <div class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <div class="s-body"><strong>Practice quiz — ${h.score}/${h.total}</strong><span>${esc(h.date)}</span></div>
+        </div>`).join("");
+    }
+  }
+
+  $("#savedList").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-unsave]");
+    if (!b) return;
+    toggleSave(b.dataset.unsave, "Removed");
+  });
+
+  // Tabs
+  $("#accountTabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-tab]");
+    if (!b) return;
+    $$("#accountTabs .tab-btn").forEach((x) => x.classList.toggle("active", x === b));
+    ["saved", "quizzes", "prefs"].forEach((t) => {
+      const panel = document.getElementById("tab-" + t);
+      if (panel) panel.hidden = t !== b.dataset.tab;
+    });
+    renderAccount();
+  });
+
+  renderAccount();
+
+  /* ============================================================
+     FOOTER YEAR
+  ============================================================ */
+  $("#year").textContent = new Date().getFullYear();
+
+  /* Re-render account when auth changes (after demo login) */
+  const origSetAuth = setAuth;
+  setAuth = function (state) {
+    origSetAuth(state);
+    renderAccount();
+  };
+
+  /* Expose toast for inline errors */
+  window.__toast = toast;
+})();
+</script>
+</body>
+</html>
